@@ -1,40 +1,27 @@
 import msvcrt
-import os
 
-ban_do = [
-    "..X..X..",
-    "X...X..X",
-    "..XX..X.",
-    ".X...X..",
-    "...X...X",
-    "X...XX.O",
-]
+from ban_do import ban_do, xet_o
+from di_chuyen import di_chuyen
+from giao_dien import in_ban_do
+
 
 def doc_phim():
     phim = msvcrt.getwch()
-    if phim in ("\xe0", "\x00"):  # Phím mũi tên trên Windows có hai mã.
+    if phim in ("\xe0", "\x00"):
         huong = {"H": "len", "P": "xuong", "K": "trai", "M": "phai"}
         return huong.get(msvcrt.getwch(), "")
     return phim.lower()
 
+
 def ve_ban_do(hang, cot, so_buoc, trang_thai):
-    os.system("cls")
-    for i, dong in enumerate(ban_do):
-        for j, o in enumerate(dong):
-            if (i, j) == (hang, cot):
-                o = "A"
-            print(o, end=" ")
-        print()
-    print(f"Bước {so_buoc}   ↑ ↓ ← →   R: lại   Q: thoát")
-    if trang_thai == "thua":
-        print("Ban da thua")
-    elif trang_thai == "thang":
-        print("Ban da tim duoc kho bau")
+    in_ban_do(ban_do, hang, cot, so_buoc, trang_thai)
+
 
 def choi():
-    while True:  # Mỗi ván bắt đầu ở góc trên bên trái.
+    while True:
         hang, cot, so_buoc = 0, 0, 0
         trang_thai = "dang choi"
+
         while True:
             ve_ban_do(hang, cot, so_buoc, trang_thai)
             phim = doc_phim()
@@ -45,22 +32,14 @@ def choi():
             if trang_thai != "dang choi":
                 continue
 
-            if phim == "len" and hang > 0:
-                hang -= 1
-            elif phim == "xuong" and hang < len(ban_do) - 1:
-                hang += 1
-            elif phim == "trai" and cot > 0:
-                cot -= 1
-            elif phim == "phai" and cot < len(ban_do[hang]) - 1:
-                cot += 1
-            else:
+            hang_moi, cot_moi = di_chuyen(ban_do, hang, cot, phim)
+            if (hang_moi, cot_moi) == (hang, cot):
                 continue
 
+            hang, cot = hang_moi, cot_moi
             so_buoc += 1
-            if ban_do[hang][cot] == "X":
-                trang_thai = "thua"
-            elif ban_do[hang][cot] == "O":
-                trang_thai = "thang"
+            trang_thai = xet_o(hang, cot)
+
 
 if __name__ == "__main__":
     choi()
